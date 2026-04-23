@@ -203,9 +203,10 @@ public class GameBoard : MonoBehaviour
 
     private void ApplyThemeSprites()
     {
-        int t = Mathf.Clamp(GameManager.Instance?.SelectedTheme ?? 0, 0, 2);
-        Sprite xSpr = (xSprites != null && xSprites.Length > t) ? xSprites[t] : null;
-        Sprite oSpr = (oSprites != null && oSprites.Length > t) ? oSprites[t] : null;
+        int tx = Mathf.Clamp(GameManager.Instance?.SelectedThemeX ?? 0, 0, 2);
+        int to = Mathf.Clamp(GameManager.Instance?.SelectedThemeO ?? 0, 0, 2);
+        Sprite xSpr = (xSprites != null && xSprites.Length > tx) ? xSprites[tx] : null;
+        Sprite oSpr = (oSprites != null && oSprites.Length > to) ? oSprites[to] : null;
         foreach (var cell in cells)
             if (cell) { cell.xSprite = xSpr; cell.oSprite = oSpr; }
     }

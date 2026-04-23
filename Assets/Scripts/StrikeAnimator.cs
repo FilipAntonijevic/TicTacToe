@@ -36,7 +36,7 @@ public class StrikeAnimator : MonoBehaviour
     Canvas parentCanvas;
 
     // ── colours ───────────────────────────────────────────────────────────────
-    static readonly Color LineColor     = new Color(0.25f, 0.10f, 0.02f, 1f); // dark brown
+    static readonly Color LineColor     = new Color(0.82f, 0.76f, 0.58f, 1f); // beige
     static readonly Color ParticleColor = new Color(1f, 0.75f, 0.1f, 1f);
     static readonly Color FlareColor    = new Color(1f, 1f, 0.8f, 1f);
 
@@ -116,7 +116,7 @@ public class StrikeAnimator : MonoBehaviour
         // Pivot the rect at posA so it grows toward posC
         strikeLineRt.pivot            = new Vector2(0f, 0.5f);   // left edge is the start
         strikeLineRt.anchoredPosition = posA;
-        strikeLineRt.sizeDelta        = new Vector2(0f, 18f);
+        strikeLineRt.sizeDelta        = new Vector2(0f, 5f);
         strikeLineRt.localRotation    = Quaternion.Euler(0, 0, angle);
 
         var lineCol = strikeLineImg.color;
@@ -128,10 +128,10 @@ public class StrikeAnimator : MonoBehaviour
         {
             t += Time.deltaTime / lineDuration;
             float w = Mathf.Lerp(0f, length, Mathf.SmoothStep(0f, 1f, t));
-            strikeLineRt.sizeDelta = new Vector2(w, 18f);
+            strikeLineRt.sizeDelta = new Vector2(w, 5f);
             yield return null;
         }
-        strikeLineRt.sizeDelta = new Vector2(length, 18f);
+        strikeLineRt.sizeDelta = new Vector2(length, 5f);
 
         // ── 2. Flash flare on each winning cell ───────────────────────────
         StartCoroutine(FlashFlare(0, posA));

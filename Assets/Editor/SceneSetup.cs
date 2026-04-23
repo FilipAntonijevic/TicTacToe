@@ -16,13 +16,13 @@ public static class SceneSetup
 
     static void LoadAssets()
     {
-        ForceSprite("Assets/Sprites/buttonNormal.psd");
-        ForceSprite("Assets/Sprites/buttonOver.psd");
+        ForceSprite("Assets/Sprites/MyButtonNormal.psd");
+        ForceSprite("Assets/Sprites/MyButtonOver.psd");
         ForceSprite("Assets/Sprites/genericPopup.psd");
         SliceXOSprites();
 
-        btnNormal = Load<Sprite>("Assets/Sprites/buttonNormal.psd");
-        btnOver   = Load<Sprite>("Assets/Sprites/buttonOver.psd");
+        btnNormal = Load<Sprite>("Assets/Sprites/MyButtonNormal.psd");
+        btnOver   = Load<Sprite>("Assets/Sprites/MyButtonOver.psd");
         popupBg   = Load<Sprite>("Assets/Sprites/genericPopup.psd");
 
         gameFont = Load<TMP_FontAsset>(
@@ -124,20 +124,35 @@ public static class SceneSetup
         var themePopup = MakeWidePopup(canvas, "ThemePopup");
         MakePopupTitle(themePopup, "ThemeTitle", "SELECT THEME", 40);
 
-        var (tBtn0, tFrame0) = MakeThemeCard(themePopup, "ThemeCard_0", xSprites[0], oSprites[0], 0,  200);
-        var (tBtn1, tFrame1) = MakeThemeCard(themePopup, "ThemeCard_1", xSprites[1], oSprites[1], 1,   30);
-        var (tBtn2, tFrame2) = MakeThemeCard(themePopup, "ThemeCard_2", xSprites[2], oSprites[2], 2, -140);
+        // X theme buttons — 3 sprite options in a row, centered
+        var (xBtn0, xFrame0) = MakeThemeSpriteBtn(themePopup, "XTheme_0", xSprites[0], -240, 140);
+        var (xBtn1, xFrame1) = MakeThemeSpriteBtn(themePopup, "XTheme_1", xSprites[1],    0, 140);
+        var (xBtn2, xFrame2) = MakeThemeSpriteBtn(themePopup, "XTheme_2", xSprites[2],  240, 140);
+
+        // O theme buttons — 3 sprite options in a row, centered
+        var (oBtn0, oFrame0) = MakeThemeSpriteBtn(themePopup, "OTheme_0", oSprites[0], -240, -60);
+        var (oBtn1, oFrame1) = MakeThemeSpriteBtn(themePopup, "OTheme_1", oSprites[1],    0, -60);
+        var (oBtn2, oFrame2) = MakeThemeSpriteBtn(themePopup, "OTheme_2", oSprites[2],  240, -60);
+
+        // Divider line between rows
+        var divLine = new GameObject("Divider");
+        divLine.transform.SetParent(themePopup.transform, false);
+        var dlRt = divLine.AddComponent<RectTransform>();
+        dlRt.anchorMin = new Vector2(0.05f, 0.5f); dlRt.anchorMax = new Vector2(0.95f, 0.5f);
+        dlRt.sizeDelta = new Vector2(0f, 3f);
+        dlRt.anchoredPosition = new Vector2(0f, 70f);
+        divLine.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.18f);
 
         // START GAME + CANCEL side by side
-        var startBtn       = MakeButton(themePopup, "StartButton", "START GAME", new Vector2(-180, -330), new Vector2(310, 110));
-        var themeCancelBtn = MakeButton(themePopup, "CancelBtn",   "CANCEL",     new Vector2( 180, -330), new Vector2(310, 110));
+        var startBtn       = MakeButton(themePopup, "StartButton", "START GAME", new Vector2(-180, -260), new Vector2(310, 110));
+        var themeCancelBtn = MakeButton(themePopup, "CancelBtn",   "CANCEL",     new Vector2( 180, -260), new Vector2(310, 110));
 
         // ── Stats Popup ───────────────────────────────────────────────────────
         var statsPopup = MakeWidePopup(canvas, "StatsPopup");
         MakePopupTitle(statsPopup, "StatsTitle", "STATISTICS", 38);
         var totalT = PlacedText(statsPopup, "TotalGamesText",  "Total Games: 0",      36, FontStyles.Normal, BrownText, 0,  200);
-        var winsXT = PlacedText(statsPopup, "WinsXText",       "P1 (X) Wins: 0",      36, FontStyles.Normal, BrownText, 0,  110);
-        var winsOT = PlacedText(statsPopup, "WinsOText",       "P2 (O) Wins: 0",      36, FontStyles.Normal, BrownText, 0,   20);
+        var winsXT = PlacedText(statsPopup, "WinsXText",       "X wins: 0",           36, FontStyles.Normal, BrownText, 0,  110);
+        var winsOT = PlacedText(statsPopup, "WinsOText",       "O wins: 0",           36, FontStyles.Normal, BrownText, 0,   20);
         var drawsT = PlacedText(statsPopup, "DrawsText",       "Draws: 0",            36, FontStyles.Normal, BrownText, 0,  -70);
         var avgT   = PlacedText(statsPopup, "AvgDurationText", "Avg Duration: 00:00", 36, FontStyles.Normal, BrownText, 0, -160);
         var resetBtn       = MakeButton(statsPopup, "ResetBtn",  "RESET", new Vector2(-150, -320), new Vector2(286, 109));
@@ -186,12 +201,23 @@ public static class SceneSetup
         SP(so, "statsCloseButton",    statsCancelBtn.GetComponent<Button>());
         SP(so, "settingsCloseButton", settingsCancelBtn.GetComponent<Button>());
         SP(so, "resetStatsButton",    resetBtn.GetComponent<Button>());
-        SP(so, "themeBtn0",           tBtn0);
-        SP(so, "themeBtn1",           tBtn1);
-        SP(so, "themeBtn2",           tBtn2);
-        SP(so, "themeFrame0",         tFrame0);
-        SP(so, "themeFrame1",         tFrame1);
-        SP(so, "themeFrame2",         tFrame2);
+        // X theme buttons
+        var xBtns    = so.FindProperty("xThemeBtns");     xBtns.arraySize    = 3;
+        var xBorders = so.FindProperty("xThemeBorders");  xBorders.arraySize = 3;
+        var oBtns    = so.FindProperty("oThemeBtns");     oBtns.arraySize    = 3;
+        var oBorders = so.FindProperty("oThemeBorders");  oBorders.arraySize = 3;
+        xBtns.GetArrayElementAtIndex(0).objectReferenceValue    = xBtn0;
+        xBtns.GetArrayElementAtIndex(1).objectReferenceValue    = xBtn1;
+        xBtns.GetArrayElementAtIndex(2).objectReferenceValue    = xBtn2;
+        xBorders.GetArrayElementAtIndex(0).objectReferenceValue = xFrame0;
+        xBorders.GetArrayElementAtIndex(1).objectReferenceValue = xFrame1;
+        xBorders.GetArrayElementAtIndex(2).objectReferenceValue = xFrame2;
+        oBtns.GetArrayElementAtIndex(0).objectReferenceValue    = oBtn0;
+        oBtns.GetArrayElementAtIndex(1).objectReferenceValue    = oBtn1;
+        oBtns.GetArrayElementAtIndex(2).objectReferenceValue    = oBtn2;
+        oBorders.GetArrayElementAtIndex(0).objectReferenceValue = oFrame0;
+        oBorders.GetArrayElementAtIndex(1).objectReferenceValue = oFrame1;
+        oBorders.GetArrayElementAtIndex(2).objectReferenceValue = oFrame2;
 
         // Staggered reveal order: PLAY, TIC, SETTINGS, TAC, STATS, TOE, EXIT
         var seq = new GameObject[] { playBtn, ticLabel, settingsBtn, tacLabel, statsBtn, toeLabel, exitBtn };
@@ -503,7 +529,7 @@ public static class SceneSetup
         var tmp = txt.AddComponent<TextMeshProUGUI>();
         tmp.text = label; tmp.fontSize = 44; tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = new Color(0.96f, 0.93f, 0.82f, 1f); // light beige
+        tmp.color = new Color(1f, 1f, 1f, 1f); // white
         if (gameFont) tmp.font = gameFont;
         return go;
     }
@@ -539,7 +565,7 @@ public static class SceneSetup
         var tmp = txt.AddComponent<TextMeshProUGUI>();
         tmp.text = label; tmp.fontSize = 34; tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = new Color(0.96f, 0.93f, 0.82f, 1f); // light beige
+        tmp.color = new Color(1f, 1f, 1f, 1f); // white
         if (gameFont) tmp.font = gameFont;
         return go;
     }
@@ -550,7 +576,7 @@ public static class SceneSetup
         var le = go.AddComponent<LayoutElement>();
         le.preferredWidth = 80; le.preferredHeight = 80; le.flexibleWidth = 0;
         // small HUD button — white text
-        go.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = new Color(0.96f, 0.93f, 0.82f, 1f);
+        go.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = new Color(1f, 1f, 1f, 1f);
         return go;
     }
 
@@ -597,7 +623,7 @@ public static class SceneSetup
         rt.anchorMin = rt.anchorMax = new Vector2(col * cw + cw * 0.5f, 1f - (row * ch + ch * 0.5f));
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = new Vector2(330f, 138f);
+        rt.sizeDelta = new Vector2(290f, 115f);
 
         var img = go.AddComponent<Image>();
         if (btnNormal) { img.sprite = btnNormal; img.type = Image.Type.Simple; img.color = Color.white; }
@@ -668,6 +694,47 @@ public static class SceneSetup
         if (oSpr) { oImg.sprite = oSpr; oImg.type = Image.Type.Simple; oImg.preserveAspect = true; }
 
         return (btn, frameImg);
+    }
+
+    // Single sprite option button for X or O theme selection
+    static (Button btn, Image border) MakeThemeSpriteBtn(GameObject parent, string name,
+                                                         Sprite spr, float x, float y)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent.transform, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.sizeDelta        = new Vector2(160f, 160f);
+        rt.anchoredPosition = new Vector2(x, y);
+
+        // Dark background (rounded sprite applied at runtime)
+        var bgImg = go.AddComponent<Image>();
+        bgImg.color = new Color(0.12f, 0.09f, 0.06f, 0.90f);
+
+        var btn = go.AddComponent<Button>();
+        btn.transition = Selectable.Transition.None;
+
+        // Icon
+        var iconGO = new GameObject("Icon");
+        iconGO.transform.SetParent(go.transform, false);
+        var irt = iconGO.AddComponent<RectTransform>();
+        irt.anchorMin = new Vector2(0.1f, 0.1f);
+        irt.anchorMax = new Vector2(0.9f, 0.9f);
+        irt.offsetMin = irt.offsetMax = Vector2.zero;
+        var iconImg = iconGO.AddComponent<Image>();
+        if (spr) { iconImg.sprite = spr; iconImg.type = Image.Type.Simple; iconImg.preserveAspect = true; }
+        else iconImg.color = new Color(0f, 0f, 0f, 0f);
+
+        // Border outline Image — beige, disabled by default; rounded sprite applied at runtime
+        var borderGO = new GameObject("Border");
+        borderGO.transform.SetParent(go.transform, false);
+        var brt = borderGO.AddComponent<RectTransform>();
+        brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
+        brt.offsetMin = new Vector2(-4, -4); brt.offsetMax = new Vector2(4, 4);
+        var borderImg = borderGO.AddComponent<Image>();
+        borderImg.color   = new Color(0.95f, 0.91f, 0.78f, 1f); // light beige
+        borderImg.enabled = false;
+
+        return (btn, borderImg);
     }
 
     static GameObject MakeCellButton(GameObject parent, string name)

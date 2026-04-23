@@ -31,8 +31,10 @@ public class MainMenuUI : MonoBehaviour
     public Button startButton;
 
     [Header("Theme Selection")]
-    public Button themeBtn0, themeBtn1, themeBtn2;
-    public Image themeFrame0, themeFrame1, themeFrame2;
+    public Button[]     xThemeBtns    = new Button[3];
+    public Button[]     oThemeBtns    = new Button[3];
+    public Image[]       xThemeBorders = new Image[3];
+    public Image[]       oThemeBorders = new Image[3];
 
     [Header("Close/Cancel Buttons")]
     public Button exitConfirmButton;
@@ -65,11 +67,24 @@ public class MainMenuUI : MonoBehaviour
         statsCloseButton?.onClick.AddListener(() => { AudioManager.Instance?.PlayClick(); CloseAll(); });
         settingsCloseButton?.onClick.AddListener(() => { AudioManager.Instance?.PlayClick(); CloseAll(); });
         resetStatsButton?.onClick.AddListener(ResetStats);
-        themeBtn0?.onClick.AddListener(() => SelectTheme(0));
-        themeBtn1?.onClick.AddListener(() => SelectTheme(1));
-        themeBtn2?.onClick.AddListener(() => SelectTheme(2));
-        SelectTheme(0);
-
+        for (int i = 0; i < 3; i++)
+        {
+            int xi = i;
+            xThemeBtns[xi]?.onClick.AddListener(() => SelectXTheme(xi));
+            oThemeBtns[xi]?.onClick.AddListener(() => SelectOTheme(xi));
+        }
+        SelectXTheme(0);
+        SelectOTheme(0);
+        // Apply rounded corner sprites
+        var outlineSpr = MakeRoundedOutlineSprite(64, 10f, 5f);
+        var bgSpr      = MakeRoundedFilledSprite(64, 10f);
+        for (int i = 0; i < 3; i++)
+        {
+            if (xThemeBtns[i]) { var img = xThemeBtns[i].GetComponent<Image>(); if (img) { img.sprite = bgSpr; img.type = Image.Type.Simple; } }
+            if (oThemeBtns[i]) { var img = oThemeBtns[i].GetComponent<Image>(); if (img) { img.sprite = bgSpr; img.type = Image.Type.Simple; } }
+            if (xThemeBorders[i]) { xThemeBorders[i].sprite = outlineSpr; xThemeBorders[i].type = Image.Type.Simple; }
+            if (oThemeBorders[i]) { oThemeBorders[i].sprite = outlineSpr; oThemeBorders[i].type = Image.Type.Simple; }
+        }
         CloseAll();
         StartCoroutine(RevealMenu());
     }
@@ -97,8 +112,8 @@ public class MainMenuUI : MonoBehaviour
         if (sm != null)
         {
             if (totalGamesText) totalGamesText.text = $"Total Games: {sm.TotalGames}";
-            if (winsXText)      winsXText.text      = $"Player 1 (X) Wins: {sm.WinsX}";
-            if (winsOText)      winsOText.text      = $"Player 2 (O) Wins: {sm.WinsO}";
+            if (winsXText)      winsXText.text      = $"X wins: {sm.WinsX}";
+            if (winsOText)      winsOText.text      = $"O wins: {sm.WinsO}";
             if (drawsText)      drawsText.text      = $"Draws: {sm.Draws}";
             float avg = sm.AvgDuration;
             if (avgDurationText) avgDurationText.text = $"Avg Duration: {(int)(avg/60):00}:{(int)(avg%60):00}";
@@ -122,20 +137,30 @@ public class MainMenuUI : MonoBehaviour
         GameManager.Instance?.StartGame();
     }
 
-    public void SelectTheme(int index)
+    public void SelectXTheme(int index)
     {
-        if (GameManager.Instance != null) GameManager.Instance.SelectedTheme = index;
+        if (GameManager.Instance != null) { GameManager.Instance.SelectedThemeX = index; GameManager.Instance.SelectedTheme = index; }
         UpdateThemeFrames();
     }
 
+    public void SelectOTheme(int index)
+    {
+        if (GameManager.Instance != null) GameManager.Instance.SelectedThemeO = index;
+        UpdateThemeFrames();
+    }
+
+    // kept for backward compat
+    public void SelectTheme(int index) => SelectXTheme(index);
+
     private void UpdateThemeFrames()
     {
-        int t = GameManager.Instance?.SelectedTheme ?? 0;
-        Color sel   = new Color(1f, 0.85f, 0.1f, 1f);
-        Color unsel = new Color(1f, 1f, 1f, 0.15f);
-        if (themeFrame0) themeFrame0.color = (t == 0) ? sel : unsel;
-        if (themeFrame1) themeFrame1.color = (t == 1) ? sel : unsel;
-        if (themeFrame2) themeFrame2.color = (t == 2) ? sel : unsel;
+        int tx = GameManager.Instance?.SelectedThemeX ?? 0;
+        int to = GameManager.Instance?.SelectedThemeO ?? 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (xThemeBorders[i]) xThemeBorders[i].enabled = (i == tx);
+            if (oThemeBorders[i]) oThemeBorders[i].enabled = (i == to);
+        }
     }
 
     public void ResetStats()
@@ -143,10 +168,47 @@ public class MainMenuUI : MonoBehaviour
         StatisticsManager.Instance?.ResetAll();
         AudioManager.Instance?.PlayClick();
         if (totalGamesText)  totalGamesText.text  = "Total Games: 0";
-        if (winsXText)       winsXText.text       = "P1 (X) Wins: 0";
-        if (winsOText)       winsOText.text       = "P2 (O) Wins: 0";
+        if (winsXText)       winsXText.text       = "X wins: 0";
+        if (winsOText)       winsOText.text       = "O wins: 0";
         if (drawsText)       drawsText.text       = "Draws: 0";
         if (avgDurationText) avgDurationText.text = "Avg Duration: 00:00";
+    }
+
+    // ── rounded sprite helpers ────────────────────────────────────────────────
+    static float RoundedRectSDF(float px, float py, float size, float r)
+    {
+        float dx = Mathf.Abs(px - size * 0.5f) - (size * 0.5f - r);
+        float dy = Mathf.Abs(py - size * 0.5f) - (size * 0.5f - r);
+        return Mathf.Sqrt(Mathf.Max(dx, 0f) * Mathf.Max(dx, 0f) + Mathf.Max(dy, 0f) * Mathf.Max(dy, 0f))
+               + Mathf.Min(Mathf.Max(dx, dy), 0f) - r;
+    }
+    static Sprite MakeRoundedFilledSprite(int size, float radius)
+    {
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pix = new Color[size * size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float sdf = RoundedRectSDF(x + 0.5f, y + 0.5f, size, radius);
+                pix[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - sdf));
+            }
+        tex.SetPixels(pix); tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+    }
+    static Sprite MakeRoundedOutlineSprite(int size, float radius, float thickness)
+    {
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pix = new Color[size * size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float sdf   = RoundedRectSDF(x + 0.5f, y + 0.5f, size, radius);
+                float outer = Mathf.Clamp01(0.5f - sdf);
+                float inner = Mathf.Clamp01(sdf + thickness + 0.5f);
+                pix[y * size + x] = new Color(1f, 1f, 1f, outer * inner);
+            }
+        tex.SetPixels(pix); tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
     private System.Collections.IEnumerator RevealMenu()

@@ -12,7 +12,9 @@ public class GameManager : MonoBehaviour
     public int MovesO { get; private set; }
     public float GameDuration { get; private set; }
     public bool GameActive { get; private set; }
-    public int SelectedTheme { get; set; }
+    public int SelectedTheme  { get; set; }  // kept for compatibility
+    public int SelectedThemeX { get; set; }
+    public int SelectedThemeO { get; set; }
 
     private void Awake()
     {
